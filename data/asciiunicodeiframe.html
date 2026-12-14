@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII & Unicode Explorer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Sticky Top Control Bar for iFrame ergonomics */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="text"] { width: 200px; }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Table Styling */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 53px; /* Sits directly under the sticky header */
+      background: #f1f5f9;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    td {
+      padding: 7px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Highlight the actual rendered character */
+    td.char-cell {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      width: 90px;
+      background: #fafafa;
+    }
+
+    .non-printing {
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .desc-cell {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .block-divider td {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="controls">
+      <label for="blockFilter"><strong>Block:</strong></label>
+      <select id="blockFilter">
+        <option value="all">All Selected Blocks</option>
+        <option value="ascii">Basic Latin / ASCII (0–127)</option>
+        <option value="latin1">Latin-1 Supplement (128–255)</option>
+        <option value="greek">Greek & Coptic (Selection)</option>
+        <option value="arrows">Arrows & Math Operators (Selection)</option>
+        <option value="box">Box Drawing (Selection)</option>
+        <option value="emoji">Emoji & Pictographs (Selection)</option>
+      </select>
+      <input type="text" id="searchBox" placeholder="Filter by dec, hex, or char..." />
+    </div>
+    <div class="meta" id="rowCount">Loading...</div>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:center;">Char</th>
+          <th>Decimal</th>
+          <th>Hex</th>
+          <th>Octal</th>
+          <th>Binary (8-bit / UTF-32)</th>
+          <th>Notes / Control Name</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Standard 0-31 + 127 ASCII Control Character Names
+    const CONTROL_NAMES = {
+      0: ["NUL", "Null character (string terminator)"],
+      1: ["SOH", "Start of Heading"],
+      2: ["STX", "Start of Text"],
+      3: ["ETX", "End of Text"],
+      4: ["EOT", "End of Transmission (Ctrl+D)"],
+      5: ["ENQ", "Enquiry"],
+      6: ["ACK", "Acknowledge"],
+      7: ["BEL", "Bell / Alert (\\a)"],
+      8: ["BS",  "Backspace (\\b)"],
+      9: ["TAB", "Horizontal Tab (\\t)"],
+      10: ["LF", "Line Feed / Newline (\\n)"],
+      11: ["VT", "Vertical Tab (\\v)"],
+      12: ["FF", "Form Feed (\\f)"],
+      13: ["CR", "Carriage Return (\\r)"],
+      14: ["SO", "Shift Out"],
+      15: ["SI", "Shift In"],
+      16: ["DLE", "Data Link Escape"],
+      17: ["DC1", "Device Control 1 (XON)"],
+      18: ["DC2", "Device Control 2"],
+      19: ["DC3", "Device Control 3 (XOFF)"],
+      20: ["DC4", "Device Control 4"],
+      21: ["NAK", "Negative Acknowledge"],
+      22: ["SYN", "Synchronous Idle"],
+      23: ["ETB", "End of Transmission Block"],
+      24: ["CAN", "Cancel"],
+      25: ["EM",  "End of Medium"],
+      26: ["SUB", "Substitute"],
+      27: ["ESC", "Escape (\\e)"],
+      28: ["FS",  "File Separator"],
+      29: ["GS",  "Group Separator"],
+      30: ["RS",  "Record Separator"],
+      31: ["US",  "Unit Separator"],
+      32: ["SPACE", "Visible Space"],
+      127: ["DEL", "Delete"],
+      160: ["NBSP", "Non-Breaking Space"]
+    };
+
+    // Curated Ranges: Full ASCII + Latin-1, plus representative Unicode slices
+    const RANGES = [
+      { id: "ascii",  title: "Basic Latin / ASCII (U+0000 – U+007F)", start: 0x0000, end: 0x007F },
+      { id: "latin1", title: "Latin-1 Supplement (U+0080 – U+00FF)", start: 0x0080, end: 0x00FF },
+      { id: "greek",  title: "Greek & Coptic Selection (U+0391 – U+03C9)", start: 0x0391, end: 0x03C9 },
+      { id: "arrows", title: "Arrows & Math Selection (U+2190 – U+2199, U+2200 – U+221E)", codes: [
+        0x2190, 0x2191, 0x2192, 0x2193, 0x2194, 0x21D2, 0x21D4,
+        0x2200, 0x2202, 0x2203, 0x2205, 0x2208, 0x2211, 0x221A, 0x221E, 0x2248, 0x2260, 0x2264, 0x2265
+      ]},
+      { id: "box",    title: "Box Drawing Selection (U+2500 – U+253C)", codes: [
+        0x2500, 0x2502, 0x250C, 0x2510, 0x2514, 0x2518, 0x251C, 0x2524, 0x252C, 0x2534, 0x253C,
+        0x2550, 0x2551, 0x2554, 0x2557, 0x255A, 0x255D
+      ]},
+      { id: "emoji",  title: "Miscellaneous Symbols & Emoji (U+1F600 – U+1F60E, etc.)", codes: [
+        0x2600, 0x2601, 0x2615, 0x2705, 0x274C,
+        0x1F600, 0x1F602, 0x1F609, 0x1F60E, 0x1F680, 0x1F4BB, 0x1F40D, 0x1F525
+      ]}
+    ];
+
+    function formatBinary(code) {
+      // Pad to 8 bits for ASCII/Latin-1, 16 bits for BMP, 24 bits for Astral planes
+      const padLen = code <= 0xFF ? 8 : (code <= 0xFFFF ? 16 : 24);
+      const raw = code.toString(2).padStart(padLen, "0");
+      // Group into readable 4-bit nibbles (e.g., 0100 0001)
+      return raw.replace(/(.{4})/g, "$1 ").trim();
+    }
+
+    function renderTable() {
+      const filter = document.getElementById("blockFilter").value;
+      const query = document.getElementById("searchBox").value.trim().toLowerCase();
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      let totalShown = 0;
+
+      RANGES.forEach(group => {
+        if (filter !== "all" && filter !== group.id) return;
+
+        // Build list of code points for this group
+        let codes = [];
+        if (group.codes) {
+          codes = group.codes;
+        } else {
+          for (let c = group.start; c <= group.end; c++) codes.push(c);
+        }
+
+        // Filter rows before adding section header
+        const matchingRows = codes.map(code => {
+          const dec = code.toString(10);
+          const hex = "0x" + code.toString(16).toUpperCase().padStart(code <= 0xFF ? 2 : 4, "0");
+          const uPlus = "U+" + code.toString(16).toUpperCase().padStart(4, "0");
+          const oct = "0o" + code.toString(8).padStart(3, "0");
+          const bin = formatBinary(code);
+
+          let charDisplay = "";
+          let note = "";
+
+          if (CONTROL_NAMES[code]) {
+            charDisplay = `<span class="non-printing">${CONTROL_NAMES[code][0]}</span>`;
+            note = CONTROL_NAMES[code][1];
+          } else if (code >= 0x80 && code <= 0x9F) {
+            charDisplay = `<span class="non-printing">C1 CTRL</span>`;
+            note = "C1 Control Code (Latin-1)";
+          } else {
+            const glyph = String.fromCodePoint(code);
+            charDisplay = glyph;
+            note = uPlus;
+          }
+
+          return { code, dec, hex, uPlus, oct, bin, charDisplay, note, rawGlyph: String.fromCodePoint(code) };
+        }).filter(item => {
+          if (!query) return true;
+          return (
+            item.dec.includes(query) ||
+            item.hex.toLowerCase().includes(query) ||
+            item.uPlus.toLowerCase().includes(query) ||
+            item.note.toLowerCase().includes(query) ||
+            item.rawGlyph.toLowerCase() === query
+          );
+        });
+
+        if (matchingRows.length === 0) return;
+
+        // Section Divider Row
+        const divRow = document.createElement("tr");
+        divRow.className = "block-divider";
+        divRow.innerHTML = `<td colspan="6">${group.title}</td>`;
+        tbody.appendChild(divRow);
+
+        // Character Rows
+        matchingRows.forEach(row => {
+          totalShown++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="char-cell">${row.charDisplay}</td>
+            <td>${row.dec}</td>
+            <td>${row.hex} <span style="color:#94a3b8;font-size:11px;">(${row.uPlus})</span></td>
+            <td>${row.oct}</td>
+            <td>${row.bin}</td>
+            <td class="desc-cell">${row.note}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+
+      document.getElementById("rowCount").textContent = `Showing ${totalShown} code points`;
+    }
+
+    document.getElementById("blockFilter").addEventListener("change", renderTable);
+    document.getElementById("searchBox").addEventListener("input", renderTable);
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>

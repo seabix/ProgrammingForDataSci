@@ -1,0 +1,110 @@
+/* =========================================================
+   DATA SCIENCE COURSE NOTEBOOK THEME (Maroon & Slate)
+   ========================================================= */
+
+/* 1. Major Part Headers (<h1>) — Full-width banner feel */
+.jp-RenderedHTMLCommon h1,
+.rendered_html h1 {
+  color: #7A0019 !important;               /* Deep academic maroon */
+  background-color: #FDF6F7;               /* Very subtle warm rose tint */
+  border-left: 6px solid #7A0019;
+  border-bottom: 2px solid #E6C7CC;
+  padding: 12px 16px;
+  margin-top: 28px;
+  margin-bottom: 16px;
+  border-radius: 0 6px 6px 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 2. Sub-Section Headers (<h2>) — Crisp bottom rule */
+.jp-RenderedHTMLCommon h2,
+.rendered_html h2 {
+  color: #8B1E3F !important;               /* Medium maroon */
+  border-bottom: 1.5px solid #D8B4BC;
+  padding-bottom: 6px;
+  margin-top: 22px;
+  margin-bottom: 12px;
+  font-weight: 650;
+}
+
+/* 3. Topic Headers (<h3>) — Clean accent bar */
+.jp-RenderedHTMLCommon h3,
+.rendered_html h3 {
+  color: #2C3E50 !important;               /* Deep slate for hierarchy */
+  border-left: 3px solid #A63A50;
+  padding-left: 10px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+/* 4. Inline Code (<code> inside paragraphs/lists) */
+.jp-RenderedHTMLCommon :not(pre) > code,
+.rendered_html :not(pre) > code {
+  color: #8B0000 !important;               /* Maroon text for function/column names */
+  background-color: #F9F0F2 !important;
+  border: 1px solid #EAD1D6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+  font-weight: 500;
+}
+
+/* 5. Markdown Code Blocks (<pre> and <pre><code>) */
+.jp-RenderedHTMLCommon pre,
+.rendered_html pre {
+  background-color: #F8F9FA !important;
+  border: 1px solid #DEE2E6;
+  border-left: 4px solid #7A0019;          /* Maroon left guide rail */
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.jp-RenderedHTMLCommon pre code,
+.rendered_html pre code {
+  color: #1E293B !important;               /* High-contrast dark slate inside blocks */
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0;
+}
+
+/* 6. Blockquotes (> Tip / Key Takeaway Callouts) */
+.jp-RenderedHTMLCommon blockquote,
+.rendered_html blockquote {
+  background-color: #FFFBF0;               /* Soft warm cream callout */
+  border-left: 5px solid #B8860B;          /* Warm gold accent */
+  color: #333333;
+  padding: 10px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+/* 7. Clean Markdown Tables */
+.jp-RenderedHTMLCommon table,
+.rendered_html table {
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.95em;
+}
+
+.jp-RenderedHTMLCommon th,
+.rendered_html th {
+  background-color: #7A0019 !important;
+  color: #FFFFFF !important;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.jp-RenderedHTMLCommon td,
+.rendered_html td {
+  border: 1px solid #DEE2E6;
+  padding: 7px 12px;
+}
+
+.jp-RenderedHTMLCommon tr:nth-child(even),
+.rendered_html tr:nth-child(even) {
+  background-color: #FAF6F7;
+}

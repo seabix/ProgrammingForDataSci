@@ -1,0 +1,131 @@
+/* =========================================================
+   DATA SCIENCE COURSE NOTEBOOK THEME (Berkeley Blue & California Gold)
+   Matches the Sather Gate Notebook Banner
+   ========================================================= */
+
+/* 1. Major Part Headers (<h1>) — Berkeley Blue banner with California Gold accent */
+.jp-RenderedHTMLCommon h1,
+.rendered_html h1 {
+  color: #003262 !important;               /* Official Berkeley Blue */
+  background-color: #F4F7FA;               /* Crisp cool blue-gray tint */
+  border-left: 6px solid #FDB515;          /* California Gold left accent */
+  border-bottom: 2px solid #C5D4E3;
+  padding: 12px 16px;
+  margin-top: 28px;
+  margin-bottom: 16px;
+  border-radius: 0 6px 6px 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 2. Sub-Section Headers (<h2>) — Berkeley Blue with Gold underline */
+.jp-RenderedHTMLCommon h2,
+.rendered_html h2 {
+  color: #003262 !important;
+  border-bottom: 2px solid #FDB515;
+  padding-bottom: 6px;
+  margin-top: 22px;
+  margin-bottom: 12px;
+  font-weight: 650;
+}
+
+/* 3. Topic Headers (<h3>) — Founder's Rock / Deep Slate accent */
+.jp-RenderedHTMLCommon h3,
+.rendered_html h3 {
+  color: #1B365D !important;
+  border-left: 3.5px solid #3B7EA1;        /* Lawrence Hall Blue */
+  padding-left: 10px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+/* 4. Inline Code (<code> inside paragraphs/lists) */
+.jp-RenderedHTMLCommon :not(pre) > code,
+.rendered_html :not(pre) > code {
+  color: #003262 !important;               /* Berkeley Blue text */
+  background-color: #EDF3F8 !important;    /* Soft ice-blue pill */
+  border: 1px solid #C8D9E8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+  font-weight: 500;
+}
+
+/* 5. Markdown Code Blocks (<pre> and <pre><code>) */
+.jp-RenderedHTMLCommon pre,
+.rendered_html pre {
+  background-color: #F8FAFC !important;
+  border: 1px solid #DCE4EC;
+  border-left: 4px solid #003262;          /* Berkeley Blue left guide rail */
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.jp-RenderedHTMLCommon pre code,
+.rendered_html pre code {
+  color: #1E293B !important;
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0;
+}
+
+/* 6. Blockquotes (> Key Takeaway / Pro Tip Callouts) */
+.jp-RenderedHTMLCommon blockquote,
+.rendered_html blockquote {
+  background-color: #FFFDF5;               /* Soft warm California Gold tint */
+  border-left: 5px solid #FDB515;          /* California Gold border */
+  color: #2C353D;
+  padding: 10px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+/* 7. Clean Markdown Tables */
+.jp-RenderedHTMLCommon table,
+.rendered_html table {
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 0.95em;
+}
+
+.jp-RenderedHTMLCommon th,
+.rendered_html th {
+  background-color: #003262 !important;    /* Berkeley Blue table header */
+  color: #FFFFFF !important;
+  border-bottom: 3px solid #FDB515;        /* Gold header trim */
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.jp-RenderedHTMLCommon td,
+.rendered_html td {
+  border: 1px solid #DCE4EC;
+  padding: 7px 12px;
+}
+
+.jp-RenderedHTMLCommon tr:nth-child(even),
+.rendered_html tr:nth-child(even) {
+  background-color: #F6F9FC;
+}
+
+/* 8. Optional Custom Callout Divs for Exercises & Warnings */
+.jp-RenderedHTMLCommon .exercise,
+.rendered_html .exercise {
+  background-color: #F2F7FB;
+  border-left: 5px solid #3B7EA1;
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.jp-RenderedHTMLCommon .warning,
+.rendered_html .warning {
+  background-color: #FFF8EB;
+  border-left: 5px solid #C4820E;          /* Medalist Gold */
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 6px 6px 0;
+}

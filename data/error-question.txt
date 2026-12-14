@@ -1,0 +1,128 @@
+============ CODE (error is below)
+
+import pandas as pd
+
+df = pd.read_csv("data/property_sales.csv", sep="\t")  # Add sep="\t" if the file is tab-delimited
+
+# Clean currency formatting and cast to float
+for col in ["asking_price", "sales_price"]:
+    df[col] = (
+        df[col]
+        .astype(str)
+        .str.replace(r"[$,]", "", regex=True)
+        .astype(float)
+    )
+# ============= ready to go
+# 1. Single-row conditionals
+row = df.iloc[0]
+if row["sales_price"] >= 1_000_000:
+    tier = "Luxury"
+elif row["sales_price"] >= 500_000:
+    tier = "Mid-Market"
+else:
+    tier = "Starter"
+print(f"{row['property_id']} (${row['sales_price']:,.0f}): {tier}")
+
+# 2. for loop over a Series
+luxury_count = 0
+for price in df["sales_price"]:
+    if price >= 1_000_000:
+        luxury_count += 1
+print(f"Total Luxury Properties: {luxury_count}")
+
+# 3. Nested for loop (Region x Property Type)
+for region in df["region"].unique():
+    print(f"\nRegion: {region}")
+    for p_type in df["property_type"].unique():
+        subset = df[(df["region"] == region) & (df["property_type"] == p_type)]
+        if len(subset) > 0:
+            print(f"  - {p_type}: ${subset['sales_price'].mean():,.0f} ({len(subset)} sales)")
+
+# 4. while loop (Buying cheapest homes until budget runs out)
+budget = 2_500_000
+spent, idx = 0, 0
+purchased_ids = []
+sorted_df = df.sort_values("sales_price").reset_index(drop=True)
+
+while idx < len(sorted_df):
+    next_price = sorted_df.loc[idx, "sales_price"]
+    if spent + next_price > budget:
+        break
+    spent += next_price
+    purchased_ids.append(sorted_df.loc[idx, "property_id"])
+    idx += 1
+
+print(f"\nBought {len(purchased_ids)} properties for ${spent:,.0f}")
+
+---------------------  ERROR:
+KeyError                                  Traceback (most recent call last)
+File /Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/pandas/core/indexes/base.py:3816, in Index.get_loc(self, key)
+   3815 try:
+-> 3816     return self._engine.get_loc(casted_key)
+   3817 except KeyError as err:
+
+File pandas/_libs/index.pyx:172, in pandas._libs.index.IndexEngine.get_loc()
+--> 172 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/index.pyx:201, in pandas._libs.index.IndexEngine.get_loc()
+--> 201 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/hashtable_class_helper.pxi:7726, in pandas._libs.hashtable.PyObjectHashTable.get_item()
+-> 7726 'Could not get source, probably due dynamically evaluated source code.'
+
+File pandas/_libs/hashtable_class_helper.pxi:7734, in pandas._libs.hashtable.PyObjectHashTable.get_item()
+-> 7734 'Could not get source, probably due dynamically evaluated source code.'
+
+KeyError: 'asking_price'
+
+The above exception was the direct cause of the following exception:
+
+KeyError                                  Traceback (most recent call last)
+Cell In[2], line 8
+      4 
+      5 # Clean currency formatting and cast to float
+      6 for col in ["asking_price", "sales_price"]:
+      7     df[col] = (
+----> 8         df[col]
+      9         .astype(str)
+     10         .str.replace(r"[$,]", "", regex=True)
+     11         .astype(float)
+
+File /Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/pandas/core/frame.py:4330, in DataFrame.__getitem__(self, key)
+   4326 
+   4327         if is_single_key:
+   4328             if self.columns.nlevels > 1:
+   4329                 return self._getitem_multilevel(key)
+-> 4330             indexer = self.columns.get_loc(key)
+   4331             if is_integer(indexer):
+   4332                 indexer = [indexer]  # type: ignore[assignment]
+   4333         else:
+
+File /Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/pandas/core/indexes/base.py:3823, in Index.get_loc(self, key)
+   3818     if isinstance(casted_key, slice) or (
+   3819         isinstance(casted_key, abc.Iterable)
+   3820         and any(isinstance(x, slice) for x in casted_key)
+   3821     ):
+   3822         raise InvalidIndexError(key) from err
+-> 3823     raise KeyError(key) from err
+   3824 except TypeError:
+   3825     # If we have a listlike key, _check_indexing_error will raise
+   3826     #  InvalidIndexError. Otherwise we fall through and re-raise
+   3827     #  the TypeError.
+   3828     self._check_indexing_error(key)
+
+KeyError: 'asking_price'
+
+---------
+SOURCE snippet:
+property_id	owner	town	region	property_type	bedrooms	bathrooms	sqft	year_built	asking_price	sales_price	days_on_market	sales_date
+PROP-11557	owner_1557	 Newton 	West	Multi-Family	5.0	3.0	2533.0	1949.0	$1,852,600.00	1726300.0	39.0	2025-01-24
+PROP-10134	owner_134	 Newton 	West	Townhouse	3.0	1.5	945.0	1910.0	527700.0	576500.0	94.0	02/03/2024
+PROP-11639	owner_1639	 Somerville 	Metro	Condo		2.0	2441.0	1984.0	1631300.0	1606700.0	7.0	2025-02-13
+PROP-11498	owner_1498	 Boston 	Urban Core	SFH	3.0	2.0	3246.0	1953.0	1577100.0	1549200.0	67.0	2025-01-09
+PROP-11399	owner_1399	 Somerville 	Metro	single-family	2.0	3.5	3933.0	1960.0	1679100.0	1811800.0	50.0	2024-12-15
+PROP-10471	owner_471	 Newton 	West	Condo	4.0	1.5	830.0	1969.0	$506,600.00	463000.0	119.0	2024-04-27
+PROP-11513	owner_1513	 Somerville 	Metro	townhome	3.0	3.5	2386.0	1937.0	876100.0	933500.0	57.0	2025-01-13
+PROP-12274	owner_2274	 Somerville 	Metro	Townhouse	3.0	2.5	1606.0	1938.0	$566,000.00	597800.0	23.0	2025-07-22
+PROP-10044	owner_44	cambridge	Metro	SFH	3.0	3.0	3508.0	1927.0	1968100.0	$1,877,700.00	62.0	2024-01-12
+PROP-11391	owner_1391	 Brookline 	West	condominium	2.0	1.0	3936.0	1982.0	2421900.0	2513300.0	61.0	2024-12-13

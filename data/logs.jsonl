@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-13T09:15:00Z", "user": "Alice", "action": "login", "status": 200}
+{"timestamp": "2026-12-13T09:18:22Z", "user": "Bob", "action": "upload", "status": 201}
+{"timestamp": "2026-12-13T09:20:05Z", "user": "Charlie", "action": "logout", "status": 200}

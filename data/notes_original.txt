@@ -1,0 +1,6 @@
+Bienvenue dans ce cours. Ce semestre est fortement axé sur les compétences et les réflexions qui sous-tendent la programmation en science des données.
+Добро пожаловать на курс. В этом семестре основное внимание уделяется навыкам и подходам, лежащим в основе программирования в сфере Data Science.
+इस कोर्स में आपका स्वागत है। यह कोर्स डेटा साइंस में कोडिंग के पीछे के कौशल और विचारों पर विशेष रूप से केंद्रित है।
+欢迎来到本课程。本学期将重点关注数据科学编程背后的技能与思维方式。
+مرحباً بكم في هذا المقرر الدراسي. يركّز هذا الفصل بشكل كبير على المهارات والأفكار الكامنة وراء البرمجة في مجال علم البيانات.
+Bienvenidos al curso. Este trimestre se centra en gran medida en las habilidades y el razonamiento que subyacen a la programación en ciencia de datos.

@@ -1,0 +1,8 @@
+{
+    "app_name": "DataSync",
+    "version": 2.1,
+    "features": [
+        "auto_backup",
+        "dark_mode"
+    ]
+}
